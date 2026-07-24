@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign2Speech | Convert Sign Language to Speech and Text</title>
+    <meta
+      name="description"
+      content="A complete website for converting sign language into speech and text with accessibility in mind."
+    />
+    <link rel="stylesheet" href="index.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <nav class="nav container">
+        <a class="brand" href="#home">
+          <img class="logo-img" src="309654869c084b2834d2635f19cfcbb3.png" alt="Sign2Speech logo" />
+          <span>Sign2Speech</span>
+        </a>
+        <div class="nav-links">
+          <a href="#home">Home</a>
+          <a href="#about">About</a>
+          <a href="#features">Features</a>
+          <a href="#converter">Converter</a>
+          <a href="#contact">Contact</a>
+        </div>
+      </nav>
+    </header>
+
+    <main id="home">
+      <section class="hero container">
+        <div class="hero-content">
+          <p class="eyebrow">Inclusive communication technology</p>
+          <h1>Sign language converted into speech and text.</h1>
+          <p class="hero-text">
+            Sign2Speech helps bridge the gap between sign language users and the hearing world by turning gestures into clear spoken words and readable text.
+          </p>
+          <div class="hero-actions">
+            <a class="primary-btn" href="#converter">Try the converter</a>
+            <a class="secondary-btn" href="#features">See features</a>
+          </div>
+        </div>
+
+        <div class="hero-card" id="converter">
+          <h2>Live Translation</h2>
+          <p>Recognize sign gestures and convert them into speech and text instantly.</p>
+          <button class="primary-btn wide" id="cameraBtn" type="button">Start Camera</button>
+          <video id="cameraPreview" autoplay playsinline muted></video>
+          <div class="output-box">
+            <h3>Detected Output</h3>
+            <p id="outputText">“Hello, I am using Sign2Speech.”</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="about-section container" id="about">
+        <div class="about-text">
+          <h2>About the project</h2>
+          <p>
+            Our mission is to make communication easier and more inclusive. This platform is designed to support people who use sign language by offering a fast, simple way to convert gestures into speech and text for classrooms, workplaces, and daily life.
+          </p>
+        </div>
+        <div class="about-card">
+          <h3>Why it matters</h3>
+          <ul>
+            <li>Improves accessibility and understanding</li>
+            <li>Supports more natural conversations</li>
+            <li>Helps connect communities effortlessly</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="features container" id="features">
+        <h2>Core features</h2>
+        <div class="feature-grid">
+          <article class="feature-card">
+            <h3>Real-time translation</h3>
+            <p>Convert signs to text and speech instantly for smooth communication.</p>
+          </article>
+          <article class="feature-card">
+            <h3>Speech output</h3>
+            <p>Let the system speak the recognized message aloud for broader accessibility.</p>
+          </article>
+          <article class="feature-card">
+            <h3>Text display</h3>
+            <p>Show the converted message clearly on screen for easy reading and understanding.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="workflow container">
+        <h2>How it works</h2>
+        <div class="step-grid">
+          <div class="step">
+            <span>1</span>
+            <h3>Capture gesture</h3>
+            <p>Use the camera to detect hand signs clearly.</p>
+          </div>
+          <div class="step">
+            <span>2</span>
+            <h3>Interpret message</h3>
+            <p>The system converts the sign into understandable text.</p>
+          </div>
+          <div class="step">
+            <span>3</span>
+            <h3>Speak and display</h3>
+            <p>Speech output and text appear together for communication support.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer id="contact">
+      <div class="container footer-content">
+        <p>Contact us: hello@sign2speech.com</p>
+        <p>Making communication more accessible every day.</p>
+      </div>
+    </footer>
+
+    <script>
+      const cameraBtn = document.getElementById('cameraBtn');
+      const cameraPreview = document.getElementById('cameraPreview');
+      const outputText = document.getElementById('outputText');
+
+      const startCamera = async () => {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          outputText.textContent = 'Camera access is not supported in this browser.';
+          return false;
+        }
+
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+          cameraPreview.srcObject = stream;
+          cameraPreview.style.display = 'block';
+          await cameraPreview.play().catch(() => {});
+          cameraBtn.textContent = 'Camera Active';
+          cameraBtn.dataset.active = 'true';
+          outputText.textContent = 'Camera access enabled. You can now use the page.';
+          return true;
+        } catch (error) {
+          outputText.textContent = 'Camera access was denied or is unavailable.';
+          console.error(error);
+          return false;
+        }
+      };
+
+      cameraBtn.addEventListener('click', async () => {
+        if (cameraBtn.dataset.active === 'true') {
+          const stream = cameraPreview.srcObject;
+          stream?.getTracks().forEach((track) => track.stop());
+          cameraPreview.srcObject = null;
+          cameraBtn.textContent = 'Start Camera';
+          cameraBtn.dataset.active = 'false';
+          outputText.textContent = 'Camera stopped.';
+          return;
+        }
+
+        const isCameraReady = await startCamera();
+        if (isCameraReady) {
+          try {
+            const response = await fetch('/api/translate', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ gesture: 'hello', source: 'camera' })
+            });
+
+            const data = await response.json();
+            outputText.textContent = data.textOutput;
+          } catch (error) {
+            console.error(error);
+          }
+        }
+      });
+    </script>
+  </body>
+</html>
